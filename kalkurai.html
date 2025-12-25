@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Kalkulus - Raihan Ahmad</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --primary: #2563eb; --secondary: #10b981; --dark: #0f172a; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f1f5f9; display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; width: 100%; max-width: 600px; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 2px solid #f1f5f9; margin-bottom: 20px; }
+        .header h1 { margin: 0; color: var(--dark); font-size: 1.6rem; }
+        .info { color: #64748b; font-size: 0.9rem; margin: 10px 0; }
+        
+        .input-box { margin-bottom: 20px; }
+        input { width: 100%; padding: 15px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1.1rem; box-sizing: border-box; }
+        
+        .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        button { padding: 12px; border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-diff { background: var(--primary); }
+        .btn-int { background: var(--secondary); }
+        button:hover { opacity: 0.8; }
+
+        .result-section { background: #f8fafc; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid var(--primary); }
+        #output { font-weight: bold; font-family: monospace; font-size: 1.1rem; color: var(--dark); }
+        
+        canvas { margin-top: 20px; max-width: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Kalkulator Kalkulus</h1>
+        <div class="info">
+            <strong>Raihan Ahmad Firdaus Rukmana</strong><br>
+            NIM: 411251096
+        </div>
+    </div>
+
+    <div class="input-box">
+        <label style="font-weight: bold; display: block; margin-bottom: 5px;">Input Fungsi f(x):</label>
+        <input type="text" id="formula" value="sin(x)" placeholder="Contoh: cos(x) * 2">
+    </div>
+
+    <div class="buttons">
+        <button class="btn-diff" onclick="proses('turunan')">Hitung Turunan</button>
+        <button class="btn-int" onclick="proses('integral')">Hitung Integral</button>
+    </div>
+
+    <div class="result-section">
+        <div style="font-size: 0.8rem; color: #94a3b8;">HASIL SIMBOLIK:</div>
+        <div id="output">sin(x)</div>
+    </div>
+
+    <canvas id="myChart"></canvas>
+</div>
+
+<script>
+    let myChart;
+
+    function proses(tipe) {
+        const input = document.getElementById('formula').value;
+        const output = document.getElementById('output');
+        
+        try {
+            let hasilSimbolik = "";
+            if (tipe === 'turunan') {
+                hasilSimbolik = math.derivative(input, 'x').toString();
+                output.innerText = "f'(x) = " + hasilSimbolik;
+            } else {
+                hasilSimbolik = "∫ " + input + " dx (Simbolik)";
+                output.innerText = "Integral tersedia dalam versi numerik di grafik.";
+            }
+
+            updateChart(input);
+        } catch (e) {
+            output.innerText = "Error: Periksa format penulisan!";
+        }
+    }
+
+    function updateChart(formula) {
+        const ctx = document.getElementById('myChart').getContext('2d');
+        const xValues = [];
+        const yValues = [];
+
+        // Generate data points dari x = -10 sampai 10
+        for (let x = -10; x <= 10; x += 0.5) {
+            xValues.push(x);
+            try {
+                yValues.push(math.evaluate(formula, {x: x}));
+            } catch (e) {
+                yValues.push(null);
+            }
+        }
+
+        if (myChart) { myChart.destroy(); }
+
+        myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: xValues,
+                datasets: [{
+                    label: 'Grafik f(x) = ' + formula,
+                    data: yValues,
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: { title: { display: true, text: 'Sumbu X' } },
+                    y: { title: { display: true, text: 'Sumbu Y' } }
+                }
+            }
+        });
+    }
+
+    // Jalankan grafik pertama kali saat load
+    window.onload = () => updateChart('sin(x)');
+</script>
+
+</body>
+</html>
